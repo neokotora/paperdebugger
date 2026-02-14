@@ -2,3 +2,15 @@ dist/
 webapp/_webapp/node_modules/
 webapp/_webapp/dist/
 .env
+.env.mcp
+.env.xtramcp
+!.env.example
+!.env.mcp.example
+!.env.xtramcp.example
+helm-chart/
+hack/
+demo/
+docs/
+.github/
+.claude/
+.git/

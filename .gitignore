@@ -4,6 +4,8 @@ node_modules
 
 # user defined files
 .env
+.env.mcp
+.env.xtramcp
 docker-compose.override.yml
 node_modules
 .DS_Store

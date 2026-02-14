@@ -77,6 +77,49 @@ The server will start on `http://localhost:6060`.
 
 **NOTE**: `"ERROR [AI Client] Failed to initialize XtraMCP session"` <br> is expected if you're hosting locally without XtraMCP or an equivalent MCP orchestration backend.
 
+### Docker Compose (Self-Hosting)
+
+The quickest way to run PaperDebugger is with Docker Compose — one command brings up
+the Go backend and MongoDB with no manual setup.
+
+#### 1. Configure Environment
+
+```bash
+cp .env.example .env
+# Edit .env and set your OPENAI_API_KEY
+```
+
+#### 2. Start Core Services
+
+```bash
+docker compose up -d
+```
+
+This starts **MongoDB** (with replica set) and the **PaperDebugger backend**.
+The server will be available at `http://localhost:6060`.
+
+#### 3. (Optional) Start MCP Servers
+
+To also run the MCP orchestration backends:
+
+```bash
+cp .env.mcp.example .env.mcp
+cp .env.xtramcp.example .env.xtramcp
+# Edit .env.mcp and .env.xtramcp with your keys
+
+docker compose --profile mcp up -d
+```
+
+#### 4. Stop & Clean Up
+
+```bash
+# Stop all services (data is preserved in a Docker volume)
+docker compose --profile mcp down
+
+# Stop and delete all data
+docker compose --profile mcp down -v
+```
+
 ### Frontend Extension Build
 
 #### Chrome Extension Development

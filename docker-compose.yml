@@ -1,0 +1,76 @@
+services:
+  # ── MongoDB (replica set required for change streams) ──
+  mongo:
+    image: mongo:8
+    command: ["--replSet", "rs0"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try { rs.status().ok === 1 ? quit(0) : quit(1) }
+          catch(e) { quit(1) }
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # ── One-shot: initialise the replica set ──
+  mongo-init:
+    image: mongo:8
+    depends_on:
+      mongo:
+        condition: service_started
+    restart: "no"
+    entrypoint: >
+      mongosh mongodb://mongo:27017 --eval '
+        for (let i = 0; i < 30; i++) {
+          try {
+            const s = rs.status();
+            if (s.ok === 1) { print("Replica set already initialised"); quit(0); }
+          } catch (e) {
+            if (e.codeName === "NotYetInitialized") {
+              rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] });
+              print("rs.initiate() sent");
+            } else {
+              print("Waiting for mongod... " + e.message);
+            }
+          }
+          sleep(2000);
+        }
+        print("ERROR: timed out waiting for replica set");
+        quit(1);
+      '
+
+  # ── PaperDebugger Go backend ──
+  paperdebugger:
+    build: .
+    ports:
+      - "${PD_PORT:-6060}:6060"
+    env_file: .env
+    environment:
+      PD_MONGO_URI: "mongodb://mongo:27017/?replicaSet=rs0&directConnection=true"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── Optional MCP servers (start with: docker compose --profile mcp up -d) ──
+  paperdebugger-mcp-server:
+    image: ghcr.io/paperdebugger/paperdebugger-mcp-server:main-14409c5
+    profiles: ["mcp"]
+    ports:
+      - "8000:8000"
+    env_file: .env.mcp
+
+  paperdebugger-xtramcp-server:
+    image: ghcr.io/paperdebugger/xtragpt-mcp-server:sha-95f70ce
+    profiles: ["mcp"]
+    ports:
+      - "8080:8080"
+    env_file: .env.xtramcp
+
+volumes:
+  mongo-data:

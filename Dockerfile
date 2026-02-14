@@ -1,11 +1,13 @@
-FROM golang:bookworm
-
+# Build Stage
+FROM golang:1.24-bookworm AS builder
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
-
 COPY . .
-RUN go build -o dist/pd.exe cmd/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /pd cmd/main.go
 
+# Runtime Stage
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=builder /pd /pd
 EXPOSE 6060
-CMD ["./dist/pd.exe"]
+ENTRYPOINT ["/pd"]
