@@ -6,6 +6,7 @@ on:
 
 jobs:
   build-chrome-extension:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -32,6 +33,7 @@ jobs:
           path: webapp/_webapp/dist
 
   push-to-chrome-web-store:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     runs-on: ubuntu-latest
     needs: build-chrome-extension
     steps:

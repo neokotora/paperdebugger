@@ -9,6 +9,7 @@ on:
 
 jobs:
   bump-version:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     runs-on: ubuntu-latest
     permissions:
       contents: write

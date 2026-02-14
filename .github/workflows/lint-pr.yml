@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   lint-pr:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     name: Lint PR
     runs-on: ubuntu-latest
     steps:

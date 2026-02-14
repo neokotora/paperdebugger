@@ -6,6 +6,7 @@ on:
 
 jobs:
   build-backend-and-push:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,6 +41,7 @@ jobs:
           echo "PAPERDEBUGGER_IMAGE=ghcr.io/paperdebugger/sharelatex-paperdebugger:${IMAGE_TAG}" >> $GITHUB_OUTPUT
 
   deploy-backend:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     needs: build-backend-and-push
     runs-on: ubuntu-latest
     permissions:

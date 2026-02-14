@@ -6,6 +6,7 @@ on:
 
 jobs:
   build-chrome-extension:
+    if: github.repository == 'PaperDebugger/paperdebugger'
     runs-on: ubuntu-latest
     steps:
       - name: 🚫 Dev extension build/release is not supported
