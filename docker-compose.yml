@@ -47,7 +47,8 @@ services:
 
   # ── PaperDebugger Go backend ──
   paperdebugger:
-    build: .
+    image: ghcr.io/neokotora/paperdebugger:latest
+    build: .  # fallback: docker compose build paperdebugger
     ports:
       - "${PD_PORT:-6060}:6060"
     env_file: .env
